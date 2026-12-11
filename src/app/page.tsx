@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BIKES, BIKE_TYPES, formatEur, type BikeType } from "@/lib/bikes";
+import { BIKES, BIKE_TYPES, formatEur, formatEurWhole, formatPercent, type BikeType } from "@/lib/bikes";
 import { BikeCard } from "@/components/BikeCard";
 import { BikeIllustration } from "@/components/BikeIllustration";
 
@@ -20,7 +20,7 @@ export default function Home() {
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-14 pb-20 md:grid-cols-[1.1fr_1fr] md:pt-24">
           <div>
             <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-forest/20 px-3 py-1 text-sm font-medium text-forest">
-              <span className="size-2 rounded-full bg-sun" /> Sezóna je otvorená
+              <span aria-hidden="true" className="size-2 rounded-full bg-sun" /> Sezóna je otvorená
             </p>
             <h1 className="font-display text-5xl leading-[0.95] font-extrabold tracking-tight text-forest sm:text-7xl">
               Požičajte si bicykel a&nbsp;vyrazte <span className="text-sun">ešte dnes.</span>
@@ -39,13 +39,13 @@ export default function Home() {
             </div>
             <dl className="mt-12 grid max-w-md grid-cols-3 gap-6 border-t border-ink/10 pt-6">
               {[
-                [String(BIKES.reduce((s, b) => s + b.stock, 0)), "bicyklov"],
-                [`od ${Math.min(...BIKES.map((b) => b.pricePerDay))} €`, "na deň"],
-                ["−20 %", "od 7 dní"],
-              ].map(([v, l]) => (
-                <div key={l}>
-                  <dt className="font-display text-2xl font-bold text-forest">{v}</dt>
-                  <dd className="text-sm text-ink/60">{l}</dd>
+                ["bicyklov", String(BIKES.reduce((s, b) => s + b.stock, 0))],
+                ["na deň", `od\u00a0${formatEurWhole(Math.min(...BIKES.map((b) => b.pricePerDay)))}`],
+                ["od 7 dní", `−${formatPercent(0.2)}`],
+              ].map(([label, value]) => (
+                <div key={label} className="flex flex-col-reverse">
+                  <dt className="text-sm text-ink/60">{label}</dt>
+                  <dd className="font-display text-2xl font-bold text-forest tabular-nums">{value}</dd>
                 </div>
               ))}
             </dl>
@@ -53,7 +53,11 @@ export default function Home() {
           <div className="relative">
             <div className="absolute inset-0 -z-10 translate-x-6 translate-y-6 rounded-[3rem] bg-sun-2/50" />
             <div className="rounded-[3rem] bg-forest p-8 sm:p-12">
-              <BikeIllustration color="#f4a261" type="elektro" className="w-full [&_*[stroke='#1d1d1b']]:stroke-paper [&_circle[fill='#1d1d1b']]:fill-paper [&_rect]:fill-paper" />
+              <BikeIllustration
+                color="#f4a261"
+                type="elektro"
+                className="w-full [&_*[stroke='#1d1d1b']]:stroke-paper [&_circle[fill='#1d1d1b']]:fill-paper [&_rect]:fill-paper"
+              />
             </div>
           </div>
         </div>
@@ -77,15 +81,17 @@ export default function Home() {
       {/* ako to funguje */}
       <section className="mx-auto max-w-6xl px-5 py-20">
         <h2 className="font-display text-4xl font-extrabold tracking-tight text-forest">Ako to funguje</h2>
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
+        <ol className="mt-10 grid gap-6 md:grid-cols-3">
           {steps.map((s) => (
-            <div key={s.n} className="rounded-3xl border border-ink/10 p-7">
-              <p className="font-display text-5xl font-extrabold text-sun">{s.n}</p>
+            <li key={s.n} className="rounded-3xl border border-ink/10 p-7">
+              <p aria-hidden="true" className="font-display text-5xl font-extrabold text-sun">
+                {s.n}
+              </p>
               <h3 className="mt-4 font-display text-xl font-bold">{s.title}</h3>
               <p className="mt-2 text-ink/70">{s.text}</p>
-            </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
 
       {/* obľúbené */}
@@ -93,7 +99,7 @@ export default function Home() {
         <div className="flex items-end justify-between gap-4">
           <h2 className="font-display text-4xl font-extrabold tracking-tight text-forest">Najobľúbenejšie</h2>
           <Link href="/bicykle" className="font-semibold text-sun hover:underline">
-            Všetky bicykle →
+            Všetky bicykle <span aria-hidden="true">→</span>
           </Link>
         </div>
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -114,15 +120,15 @@ export default function Home() {
             </p>
             <div className="mt-8 flex gap-3">
               <div className="rounded-2xl bg-paper/10 px-5 py-4">
-                <p className="font-display text-3xl font-bold text-sun-2">−10 %</p>
+                <p className="font-display text-3xl font-bold text-sun-2">−{formatPercent(0.1)}</p>
                 <p className="text-sm text-paper/70">od 3 dní</p>
               </div>
               <div className="rounded-2xl bg-paper/10 px-5 py-4">
-                <p className="font-display text-3xl font-bold text-sun-2">−20 %</p>
+                <p className="font-display text-3xl font-bold text-sun-2">−{formatPercent(0.2)}</p>
                 <p className="text-sm text-paper/70">od 7 dní</p>
               </div>
             </div>
-            <p className="mt-8 text-sm text-paper/60">Záloha 50 € / bicykel, elektro 150 €. Platba kartou alebo v hotovosti.</p>
+            <p className="mt-8 text-sm text-paper/60">Záloha {formatEurWhole(50)} / bicykel, elektro {formatEurWhole(150)}. Platba kartou alebo v&nbsp;hotovosti.</p>
           </div>
           <ul className="divide-y divide-paper/15">
             {BIKES.map((b) => (
@@ -132,7 +138,7 @@ export default function Home() {
                     <span className="font-semibold">{b.name}</span>
                     <span className="ml-2 text-sm text-paper/50">{BIKE_TYPES[b.type]}</span>
                   </span>
-                  <span className="font-display text-lg font-bold">{formatEur(b.pricePerDay)}</span>
+                  <span className="font-display text-lg font-bold tabular-nums">{formatEur(b.pricePerDay)}</span>
                 </Link>
               </li>
             ))}

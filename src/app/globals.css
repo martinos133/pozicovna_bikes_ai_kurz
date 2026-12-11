@@ -12,12 +12,45 @@
   --font-display: var(--font-display);
 }
 
+html {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgb(232 96 44 / 0.15);
+}
+
 body {
   background: var(--color-paper);
   color: var(--color-ink);
 }
 
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Viditeľný focus pri ovládaní klávesnicou pre všetky odkazy a tlačidlá. */
+:where(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-sun);
+  outline-offset: 3px;
+}
+
 ::selection {
   background: var(--color-sun);
   color: white;
+}
+
+/* Rešpektujeme systémové nastavenie „obmedziť pohyb“. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

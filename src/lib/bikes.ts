@@ -154,6 +154,16 @@ export function formatEur(n: number) {
   return new Intl.NumberFormat("sk-SK", { style: "currency", currency: "EUR" }).format(n);
 }
 
+/** Suma bez centov, napr. „9 €“ (s nezlomiteľnou medzerou). */
+export function formatEurWhole(n: number) {
+  return new Intl.NumberFormat("sk-SK", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
+}
+
+/** Percento so slovenskou nezlomiteľnou medzerou, napr. „10 %“. */
+export function formatPercent(fraction: number) {
+  return new Intl.NumberFormat("sk-SK", { style: "percent" }).format(fraction);
+}
+
 /** Dnešný dátum (YYYY-MM-DD) v slovenskom časovom pásme. */
 export function todayISO() {
   return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Bratislava" }).format(new Date());

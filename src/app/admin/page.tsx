@@ -21,7 +21,7 @@ export default async function AdminPage() {
         <Stat label="Dnes vyzdvihnutie" value={String(upcoming.filter((r) => r.from === today).length)} />
         <Stat label="Tržby (nadchádzajúce)" value={formatEur(revenue)} />
       </div>
-      <Table title="Nadchádzajúce a prebiehajúce" rows={upcoming} today={today} />
+      <Table title="Nadchádzajúce a prebiehajúce" rows={upcoming} today={today} legend />
       {past.length > 0 && <Table title="Ukončené" rows={past} today={today} />}
     </div>
   );
@@ -36,10 +36,17 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Table({ title, rows, today }: { title: string; rows: Awaited<ReturnType<typeof listReservations>>; today: string }) {
+type Rows = Awaited<ReturnType<typeof listReservations>>;
+
+function Table({ title, rows, today, legend }: { title: string; rows: Rows; today: string; legend?: boolean }) {
   return (
     <section className="mt-10">
       <h2 className="font-display text-xl font-bold">{title}</h2>
+      {legend && rows.length > 0 && (
+        <p className="mt-1 flex items-center gap-2 text-sm text-ink/60">
+          <span aria-hidden="true" className="size-3 rounded-sm bg-sun-2/40" /> Zvýraznené rezervácie práve prebiehajú.
+        </p>
+      )}
       {rows.length === 0 ? (
         <p className="mt-3 text-ink/60">Zatiaľ žiadne rezervácie.</p>
       ) : (
@@ -48,7 +55,7 @@ function Table({ title, rows, today }: { title: string; rows: Awaited<ReturnType
             <thead className="bg-paper-2/70 text-xs tracking-wider text-ink/60 uppercase">
               <tr>
                 {["Č.", "Termín", "Bicykel", "Zákazník", "Kontakt", "Suma"].map((h) => (
-                  <th key={h} className="px-4 py-3 font-semibold">
+                  <th key={h} scope="col" className={`px-4 py-3 font-semibold ${h === "Suma" ? "text-right" : ""}`}>
                     {h}
                   </th>
                 ))}
@@ -56,16 +63,16 @@ function Table({ title, rows, today }: { title: string; rows: Awaited<ReturnType
             </thead>
             <tbody className="divide-y divide-ink/10">
               {rows.map((r) => (
-                <tr key={r.id} className={r.from <= today && r.to >= today ? "bg-sun-2/15" : ""}>
+                <tr key={r.id} className={r.from <= today && r.to >= today ? "bg-sun-2/25" : ""}>
                   <td className="px-4 py-3 font-mono text-xs">{r.id.toUpperCase()}</td>
                   <td className="px-4 py-3 whitespace-nowrap">
                     {formatDate(r.from)} – {formatDate(r.to)}
                   </td>
                   <td className="px-4 py-3">
-                    {getBike(r.bikeSlug)?.name ?? r.bikeSlug} · {r.size} · {r.quantity} ks
+                    {getBike(r.bikeSlug)?.name ?? r.bikeSlug} · {r.size} · {r.quantity}&nbsp;ks
                     {r.extras.length > 0 && <span className="block text-xs text-ink/50">+ {r.extras.join(", ")}</span>}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="max-w-56 px-4 py-3 break-words">
                     {r.name}
                     {r.note && <span className="block text-xs text-ink/50">„{r.note}“</span>}
                   </td>
@@ -73,7 +80,7 @@ function Table({ title, rows, today }: { title: string; rows: Awaited<ReturnType
                     <a href={`mailto:${r.email}`} className="block hover:text-forest">{r.email}</a>
                     <a href={`tel:${r.phone.replace(/\s/g, "")}`} className="text-ink/60 hover:text-forest">{r.phone}</a>
                   </td>
-                  <td className="px-4 py-3 font-semibold whitespace-nowrap">{formatEur(r.total)}</td>
+                  <td className="px-4 py-3 text-right font-semibold whitespace-nowrap tabular-nums">{formatEur(r.total)}</td>
                 </tr>
               ))}
             </tbody>

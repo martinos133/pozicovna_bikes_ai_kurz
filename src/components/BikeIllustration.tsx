@@ -1,13 +1,18 @@
 import type { BikeType } from "@/lib/bikes";
 
-type Props = { color: string; type: BikeType; className?: string };
+/** Bez `label` je ilustrácia len ozdobná a čítačky obrazovky ju preskočia. */
+type Props = { color: string; type: BikeType; className?: string; label?: string };
 
 /** Jednoduchá SVG ilustrácia bicykla, aby web fungoval aj bez fotiek. */
-export function BikeIllustration({ color, type, className }: Props) {
+export function BikeIllustration({ color, type, className, label }: Props) {
   const tire = type === "horsky" || type === "elektro" ? 6 : type === "cestny" ? 3 : 4.5;
   const r = type === "detsky" ? 32 : 38;
   return (
-    <svg viewBox="0 0 240 150" className={className} role="img" aria-label="Ilustrácia bicykla">
+    <svg
+      viewBox="0 0 240 150"
+      className={className}
+      {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true, focusable: false })}
+    >
       {/* kolesá */}
       {[60, 180].map((cx) => (
         <g key={cx}>

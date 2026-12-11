@@ -27,7 +27,7 @@ export default async function BikePage({ params }: PageProps<"/bicykle/[slug]">)
       <div className="mt-6 grid gap-12 lg:grid-cols-[1.1fr_1fr]">
         <div>
           <div className="rounded-[2.5rem] bg-paper-2 p-8 sm:p-14">
-            <BikeIllustration color={bike.color} type={bike.type} className="w-full" />
+            <BikeIllustration color={bike.color} type={bike.type} label={`Ilustrácia: ${bike.name}`} className="w-full" />
           </div>
           <span className="mt-8 inline-block rounded-full bg-forest/10 px-3 py-1 text-sm font-semibold text-forest">
             {BIKE_TYPES[bike.type]}
@@ -37,13 +37,15 @@ export default async function BikePage({ params }: PageProps<"/bicykle/[slug]">)
           <ul className="mt-8 grid gap-3 sm:grid-cols-2">
             {bike.features.map((f) => (
               <li key={f} className="flex items-center gap-3 rounded-2xl border border-ink/10 px-4 py-3">
-                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-sun text-xs font-bold text-white">✓</span>
+                <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-sun text-xs font-bold text-white">
+                  ✓
+                </span>
                 {f}
               </li>
             ))}
           </ul>
           <p className="mt-6 text-sm text-ink/60">
-            Veľkosti: {bike.sizes.join(", ")} · V požičovni máme {bike.stock} ks · {formatEur(bike.pricePerDay)} / deň
+            Veľkosti: {bike.sizes.join(", ")} · V&nbsp;požičovni máme {bike.stock}&nbsp;ks · {formatEur(bike.pricePerDay)}&nbsp;/&nbsp;deň
           </p>
         </div>
 

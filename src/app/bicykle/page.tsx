@@ -16,7 +16,7 @@ export default async function BikesPage({ searchParams }: PageProps<"/bicykle">)
       <h1 className="font-display text-5xl font-extrabold tracking-tight text-forest">Naše bicykle</h1>
       <p className="mt-3 max-w-xl text-ink/70">Vyberte si bicykel, pozrite detaily a zarezervujte si termín.</p>
 
-      <div className="mt-8 flex flex-wrap gap-2">
+      <nav aria-label="Filter podľa typu" className="mt-8 flex flex-wrap gap-2">
         {tabs.map(([key, label]) => {
           const isActive = key === active;
           return (
@@ -24,7 +24,7 @@ export default async function BikesPage({ searchParams }: PageProps<"/bicykle">)
               key={label}
               href={key ? `/bicykle?typ=${key}` : "/bicykle"}
               aria-current={isActive ? "page" : undefined}
-              className={`rounded-full px-4 py-2 text-sm font-medium transition ${
+              className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                 isActive ? "bg-forest text-paper" : "border border-ink/10 hover:border-forest hover:text-forest"
               }`}
             >
@@ -32,8 +32,9 @@ export default async function BikesPage({ searchParams }: PageProps<"/bicykle">)
             </Link>
           );
         })}
-      </div>
+      </nav>
 
+      <h2 className="sr-only">Zoznam bicyklov</h2>
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {bikes.map((b) => (
           <BikeCard key={b.slug} bike={b} />
