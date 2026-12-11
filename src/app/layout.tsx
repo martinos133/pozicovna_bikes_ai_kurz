@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="sk" className={`${display.variable} ${body.variable} h-full antialiased`}>
+    <html lang="sk" suppressHydrationWarning className={`${display.variable} ${body.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         <header className="sticky top-0 z-20 border-b border-ink/10 bg-paper/85 backdrop-blur">
           <nav className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-4">
