@@ -1,6 +1,7 @@
 import "server-only";
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import { randomUUID } from "node:crypto";
 
 export type Reservation = {
@@ -20,7 +21,11 @@ export type Reservation = {
 };
 
 // Jednoduché úložisko v JSON súbore. Na produkciu ho nahraďte databázou.
-const FILE = path.join(process.cwd(), "data", "reservations.json");
+// Na Verceli sa do projektu zapisovať nedá, preto ide súbor do dočasného priečinka /tmp.
+// Ten je však pre každú inštanciu servera zvlášť a maže sa, takže rezervácie sa tam môžu stratiť.
+const FILE = process.env.VERCEL
+  ? path.join(os.tmpdir(), "reservations.json")
+  : path.join(process.cwd(), "data", "reservations.json");
 
 let queue: Promise<unknown> = Promise.resolve();
 
